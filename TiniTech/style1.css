@@ -1,0 +1,69 @@
+/* footer */
+.footer  {
+    background: #1f2428;
+    color: #fff;
+    padding: 50px 0 20px;
+}
+
+/* tiêu đề trên */
+.footer-title  {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 16px;
+}
+
+/* container */
+.footer-container  {
+    max-width: 1200px;
+    margin: auto;
+}
+
+/* hàng */
+.footer-row  {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    flex-wrap: wrap;
+    text-align: center;
+}
+
+/* cột */
+.footer-col  {
+    width: 220px;
+}
+
+/* tiêu đề cột */
+.footer-col h4  {
+    margin-bottom: 15px;
+}
+
+/* nội dung */
+.footer-col p  {
+    margin: 5px 0;
+}
+
+/* link */
+.footer-col a  {
+    color: #4da6ff;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.footer-col a:hover  {
+    color: #66ccff;
+}
+
+/* list */
+.footer-col ul  {
+    list-style: none;
+    padding: 0;
+}
+
+/* bottom */
+.footer-bottom  {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 15px;
+    border-top: 1px solid #333;
+    color: #aaa;
+}

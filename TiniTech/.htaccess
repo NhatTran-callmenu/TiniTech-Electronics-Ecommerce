@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "(?i)^(config\.php|vnpay_config\.php|payment-settings\.php|tini_helpers\.php|order_helpers\.php|store_helpers\.php)$">
+    Require all denied
+</FilesMatch>

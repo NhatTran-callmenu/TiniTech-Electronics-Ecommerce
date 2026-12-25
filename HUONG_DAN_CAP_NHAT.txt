@@ -1,0 +1,91 @@
+TINITECH — PHIÊN BẢN V2 (BLACK / ELECTRIC BLUE)
+==================================================
+
+A. CÀI ĐẶT BẢN MỚI
+1. Sao lưu thư mục TiniTech_Zay đang chạy và xuất database hiện tại
+   trong phpMyAdmin trước khi thay bất kỳ mã nguồn nào.
+2. Giải nén gói này, chép thư mục TiniTech_Zay sang thư mục riêng
+   trong C:\xampp\htdocs\TiniTech\TiniTech_Zay_V2, hoặc thay bản cũ
+   sau khi đã sao lưu. Nếu đổi tên thư mục thì URL tương ứng đổi theo.
+   Nếu bạn đã tải thêm ảnh mới từ phiên bản trước, chép ảnh thiếu
+   từ uploads của bản đang chạy sang uploads của bản mới.
+3. Mở config.php, xác nhận host, user, password và tên database
+   trùng với bản đang chạy. Mặc định web_ban_hang.
+4. Bản này KHÔNG thêm cột bắt buộc mới hoặc đổi bảng dữ liệu.
+   Nếu bạn đã chạy thành công phiên bản trước, KHÔNG nhập lại SQL.
+   Không xóa dữ liệu hay import file SQL gốc lên database đang sử dụng.
+   Chỉ dùng 01_CAP_NHAT_DATABASE.sql nếu database gốc (đã có users,
+   products, orders, posts) chưa được nâng cấp.
+5. Chạy Apache, MySQL, mở URL dự án mới. Ctrl+F5 để tải lại CSS/JS.
+   Ví dụ: http://localhost/TiniTech/TiniTech_Zay_V2/
+   Trang admin: .../admin-index.php.
+
+B. CÁC THAY ĐỔI
+- index.php: giao diện công nghệ đen/xanh dương, hero dùng ảnh PC gốc,
+  danh mục, sản phẩm bán chạy, sản phẩm mới; bỏ khối "Xây dựng cấu hình PC".
+- header.php, footer.php, assets/css/tinitech.css: hệ thống giao diện mới,
+  các góc bo tròn, chữ và khoảng cách đồng nhất trên desktop/mobile.
+  Bỏ dòng ghi chú template ở footer hiển thị; giữ ghi nguồn trong mã.
+- admin-index.php: 4 ô thống kê màu xanh dương, xanh lá, cyan, vàng;
+  biểu đồ diện tích doanh thu, chọn mốc kết thúc, tooltip và bảng dữ liệu.
+- assets/js/revenue-chart.js: tự vẽ chart bằng Canvas, không cần mạng.
+- admin-orders.php: nút xem thông tin giao hàng mở modal (popup).
+  Bấm mã đơn ở Dashboard cũng mở thông tin giao hàng tương ứng.
+- admin-users.css, assets/css/admin-tinitech.css: tăng chữ toàn bộ admin,
+  khung mềm và bo tròn, trạng thái có màu rõ ràng.
+- admin-stats.php: đồng nhất màu thẻ thống kê, chỉ tính đơn thành công.
+- cart.php, vnpay_config.php, payment-settings.php: khôi phục cấu hình
+  VNPAY Sandbox và nhận chuyển khoản QR từ Code-PHP gốc, không bỏ
+  kiểm tra địa chỉ, số lượng, CSRF, chữ ký thanh toán.
+- tini_helpers.php, order_helpers.php, my-orders.php: nhãn trạng thái.
+
+C. TRẠNG THÁI VÀ DOANH THU
+    pending              -> Chờ duyệt
+    AwaitingVerification -> Chờ duyệt (khách báo đã chuyển khoản)
+    Paid                 -> Đã thanh toán
+    Completed            -> Thành công
+    Cancelled            -> Thất bại
+    Success              -> Chờ duyệt (trạng thái lịch sử, cần đối chiếu)
+Chỉ các dòng orders.status='Completed' được tính vào doanh thu, đơn
+thành công, số liệu chart và sản phẩm bán chạy. Giá trị dùng đơn giá
+total_amount nhân quantity. Chart phân nhóm theo ngày tạo đơn.
+Mặc định 30 ngày đến ngày có đơn thành công gần nhất; có thể chọn
+mốc ngày khác. Các ngày không phát sinh đơn được biểu diễn bằng 0.
+Không tính doanh thu dựa trên trạng thái Paid, pending hay QR tự báo.
+
+Chuyển trạng thái có điều kiện: QR cần quản trị viên kiểm tra tiền thực nhận,
+VNPAY phải có phản hồi ký hợp lệ; Paid -> Completed để ghi nhận hoàn thành.
+Không cho chuyển trạng thái không hợp lệ hoặc hủy đơn đã xác nhận tiền
+mà chưa xử lý đối soát/hoàn tiền. Thất bại của đơn chưa thanh toán hoàn
+kho nếu trước đó đã giữ kho. Trạng thái legacy không tự tính doanh thu.
+
+D. THANH TOÁN
+VNPAY Sandbox và thông tin nhận tiền QR đã được chép lại từ nguồn
+Code-PHP do bạn cung cấp. Kiểm tra tài khoản nhận tiền thực tế trước
+khi chuyển khoản. Nếu cấu hình trên máy có thay đổi kể từ lúc gửi
+Code-PHP, cập nhật lại hai file cấu hình tương ứng hoặc biến môi trường.
+VNPAY tự tính URL trả về theo thư mục localhost đang chạy (kể cả đường
+dẫn lồng). Nếu triển khai tại domain khác, khai báo TINI_VNP_BASE_URL
+chính xác. Không đưa file cấu hình bí mật lên GitHub công khai.
+Nút "Tôi đã thanh toán" QR chỉ gửi yêu cầu đối soát, không tự đánh dấu
+đã nhận tiền. Chưa có IPN VNPAY để vận hành giao dịch sản xuất.
+
+E. KIỂM TRA
+1. Trang chủ và shop trên máy tính/điện thoại.
+2. Login/logout và quản lý tài khoản khóa/mở khóa.
+3. Thêm/sửa sản phẩm; giá, hình ảnh và tồn kho ở cửa hàng.
+4. Giỏ hàng: nhập tên, số điện thoại hợp lệ 9–15 chữ số, địa chỉ nhận.
+   Số điện thoại cũ sai định dạng không được tự điền.
+5. Tạo đơn QR hoặc VNPAY sandbox. Kiểm tra popup ở admin-orders.php.
+6. Trước khi thay trạng thái ghi lại doanh thu; Paid phải không tăng;
+   Completed phải tăng đúng tổng tiền. Reload dashboard và chart.
+7. Nếu chuyển khoản thất bại, kiểm tra đơn hủy và tồn kho.
+8. Kiểm tra mã nguồn từng file trong Dreamweaver Code view:
+   các đoạn PHP/HTML/CSS/JS do dự án quản lý được xuống dòng rõ ràng;
+   file bootstrap.min.css, fontawesome.min.css, JS thư viện .min.js
+   vẫn ở định dạng nén chuẩn để bảo toàn thư viện.
+
+Kiểm tra thực hiện khi đóng gói: kiểm tra tĩnh 55 file PHP, liên kết file,
+icon và tài nguyên; kiểm tra cú pháp JavaScript và smoke-test logic vẽ
+biểu đồ. Chưa chạy PHP/MySQL/XAMPP thực tế trong môi trường tạo gói.
+Hãy thực hiện checklist trên máy bạn trước khi đưa vào sử dụng.

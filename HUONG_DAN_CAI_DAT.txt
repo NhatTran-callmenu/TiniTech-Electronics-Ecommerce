@@ -1,0 +1,109 @@
+TINITECH — PHIÊN BẢN ZAY SHOP
+====================================
+
+1. CẤU TRÚC GÓI
+  TiniTech_Zay/                  Website PHP hoàn chỉnh (55 file PHP, CSS, JS, ảnh).
+  01_CAP_NHAT_DATABASE.sql       Script nâng cấp database hiện tại.
+  HUONG_DAN_CAI_DAT.txt          Tài liệu này.
+
+Giao diện khách hàng: Zay Shop, TemplateMo 559.
+Giao diện admin: phong cách quản lý tài khoản Warehouse đã cung cấp.
+Không chứa bản dump dữ liệu khách hàng hoặc thông tin bí mật VNPAY.
+
+2. CÀI ĐẶT TRÊN XAMPP (PHP 8.2+, MariaDB 10.4+)
+  Bước 1: Sao lưu thư mục website cũ và xuất database web_ban_hang trong phpMyAdmin.
+  Bước 2: Giải nén, chép thư mục TiniTech_Zay vào C:\xampp\htdocs\.
+          Không chép đè thư mục Code-PHP cũ.
+          Nếu đã tải ảnh mới lên bản website cũ sau khi gửi ZIP, chép thêm các ảnh
+          thiếu từ uploads cũ vào uploads mới (không ghi đè ảnh đã chỉnh).
+  Bước 3: Mở XAMPP, Start Apache và MySQL.
+  Bước 4: Mở http://localhost/phpmyadmin/ và chọn database web_ban_hang.
+          Nếu chưa có database: tạo web_ban_hang và nhập file web_ban_hang2.sql gốc
+          mà bạn có trước, rồi thực hiện bước sau.
+          Nếu database đã có: KHÔNG nhập lại SQL gốc.
+  Bước 5: Chọn tab Import, nhập 01_CAP_NHAT_DATABASE.sql.
+          Script giữ nguyên bản ghi cũ, bổ sung cột trạng thái / giao hàng /
+          lịch sử sản phẩm / giữ kho, mở rộng kiểu tiền và thêm index.
+          Nếu báo lỗi tên đăng nhập trùng, chạy:
+          SELECT username, COUNT(*) FROM users GROUP BY username HAVING COUNT(*) > 1;
+          Tự đối chiếu tài khoản trùng và đổi tên phù hợp (không tự xóa), rồi
+          chạy lại script. MariaDB hỗ trợ IF NOT EXISTS để chạy lại.
+  Bước 6: Mở TiniTech_Zay/config.php. Mặc định host localhost, root, mật khẩu rỗng,
+          database web_ban_hang. Đổi thông tin đúng với MySQL của máy nếu cần.
+  Bước 7: Mở http://localhost/TiniTech_Zay/
+          Quản trị: http://localhost/TiniTech_Zay/admin-index.php
+          Dùng tài khoản admin cũ, không tạo mật khẩu mặc định mới.
+          Cả website cũ và mới dùng chung DB nếu để nguyên tên. Không nên vận hành
+          song song khi bản cũ chưa có logic giữ kho / tài khoản bị khóa.
+
+3. CẤU HÌNH THANH TOÁN
+  VNPAY: mở TiniTech_Zay/vnpay_config.php, điền mã merchant và secret sandbox
+         đã được cấp riêng. Có thể đặt biến môi trường TINI_VNP_TMN_CODE và
+         TINI_VNP_HASH_SECRET, hoặc thay chuỗi mặc định trong hai define.
+         VNP_BASE_URL phải trùng đường dẫn chạy thực tế của localhost.
+         Không đưa secret vào repo công khai, không dùng tài khoản tiền thật.
+  QR: mở TiniTech_Zay/payment-settings.php, chỉ điền mã ngân hàng,
+      số tài khoản và tên người nhận đã xác minh của chính TiniTech.
+      QR lấy ảnh qua VietQR nên cần mạng. Nút "Tôi đã chuyển khoản"
+      chỉ chuyển sang chờ đối soát, không xác nhận đã nhận tiền.
+  Hai phương thức được khóa nếu chưa thiết lập cấu hình. Đơn được tạo trong
+  database và lưu địa chỉ trước khi mở thanh toán. Giá và tồn kho lấy từ DB.
+  VNPAY Sandbox kiểm tra chữ ký, mã merchant, số tiền và trạng thái trả về.
+  Chưa tích hợp IPN và quy trình đối soát/hoàn tiền sản xuất. Không sử dụng
+  VNPAY thật nếu chưa hoàn thiện quy trình này và kiểm thử với nhà cung cấp.
+  Đơn VNPAY chờ thanh toán phải được kiểm tra trên cổng trước khi admin hủy.
+
+4. FILE / NHÓM CHỨC NĂNG
+  index.php, header.php, footer.php, assets/css/tinitech.css:
+      Giao diện Zay Shop, banner, danh mục, sản phẩm mới, bán chạy.
+  shop.php, detail.php, store_helpers.php, category.php:
+      Tìm kiếm, lọc danh mục/hãng/giá, sắp xếp, phân trang, chi tiết.
+  cart.php, checkout.php, order_helpers.php:
+      Giỏ hàng, kiểm tra kho, thông tin người nhận, tạo đơn.
+  vnpay_config.php, vnpay_create.php, vnpay_return.php,
+  payment-settings.php, qr-payment.php:
+      Cấu hình và quy trình thanh toán.
+  login.php, register_view.php, register_action.php, logout.php:
+      Đăng ký, đăng nhập, đăng xuất, nút quay lại, kiểm tra tài khoản bị khóa.
+  my-orders.php:
+      Lịch sử đơn hàng tài khoản hiện tại và thông tin giao hàng.
+  admin-header.php, admin-footer.php, admin-users.css,
+  assets/css/admin-tinitech.css:
+      Giao diện quản trị chung.
+  admin-index.php, admin-stats.php:
+      Tổng quan và thống kê theo tháng/quý/năm từ database.
+  admin-users.php:
+      Thêm/sửa/xóa tài khoản, bộ lọc, khóa/mở khóa, giữ lịch sử đơn hàng.
+  admin-products.php, product-form.php, add-product.php, edit-product.php,
+  delete-product.php:
+      Thêm/sửa/xóa/ẩn/mở lại sản phẩm, cập nhật tồn kho, tải ảnh.
+  admin-orders.php:
+      Xem thông tin nhận hàng và duyệt cập nhật trạng thái, hoàn kho khi hủy.
+  admin-posts.php, blog.php, blog-detail.php:
+      Quản trị bài viết thêm/sửa/xóa, trang tin tức tương ứng.
+  introduction.php, guarantee.php, contact.php, service-build-pc.php:
+      Giới thiệu, bảo hành, liên hệ, tư vấn PC.
+  config.php, tini_helpers.php:
+      Kết nối DB, prepared statements, CSRF, kiểm tra phân quyền.
+  Các URL cũ như posts.php, promo-*.php: chuyển tiếp đến trang mới.
+
+5. KIỂM TRA SAU CÀI ĐẶT
+  - Trang chủ, cửa hàng, ảnh, giá và danh mục đúng với bản ghi products.
+  - Thêm sản phẩm thử trong admin, tìm ở cửa hàng; sửa giá/kho và tải lại.
+  - Tạo tài khoản thử, đăng xuất, đăng nhập. Khóa tài khoản bằng admin;
+    tài khoản không thể đăng nhập hoặc tiếp tục phiên cũ. Mở khóa rồi thử lại.
+  - Thêm sản phẩm vào giỏ, tăng giảm số lượng. Thử nhập địa chỉ và SĐT.
+  - Cấu hình sandbox hoặc QR trước khi thử tạo đơn. Xem bản ghi orders
+    và cột shipping_name / shipping_phone / shipping_address / shipping_note.
+  - Kiểm tra đơn mới hiển thị trên admin-orders và my-orders.
+  - Hủy đơn chưa thanh toán sau đối soát: số lượng được hoàn về kho.
+  - Thêm/sửa bài viết ở admin-posts; kiểm tra trang blog.
+  - Xóa sản phẩm đã phát sinh đơn: chuyển sang ẩn thay vì mất lịch sử.
+  - Tài khoản có đơn không thể xóa hoàn toàn; dùng khóa/mở khóa.
+  - Đơn lịch sử chưa có địa chỉ sẽ hiển thị chưa có dữ liệu, không tự bịa.
+
+6. GIỚI HẠN KIỂM THỬ
+  Đã kiểm tra tĩnh cấu trúc mã PHP, liên kết file cục bộ, tài nguyên,
+  và cấu trúc gói. Môi trường tạo file không có PHP/MySQL để chạy kiểm thử
+  tích hợp trên XAMPP. Kiểm tra các mục ở phần 5 trên máy của bạn trước
+  khi dùng chính thức. Không xác nhận thanh toán nếu chưa nhận tiền thật.

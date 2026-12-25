@@ -1,0 +1,9 @@
+/web_ban_hang.sql
+/TiniTech/config.php
+/TiniTech/vnpay_config.php
+/TiniTech/payment-settings.php
+.env
+.env.*
+!.env.example
+*.log
+*.zip
